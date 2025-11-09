@@ -1,0 +1,25 @@
+java -version
+javac -version
+
+If Java is not installed, install it using:
+sudo apt update
+sudo apt install openjdk-17-jdk -y
+
+compile:
+javac TwoPassMacroProcessor.java
+run:
+java TwoPassMacroProcessor
+
+#############################################################
+
+g++ --version
+If not installed, run this:
+sudo apt update
+sudo apt install g++ -y
+
+Compile:
+g++ program.cpp -o program
+run:
+./program
+
+

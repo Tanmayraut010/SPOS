@@ -1,0 +1,77 @@
+write a program to stimulate page replacement algorithm using :
+FIFO
+
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n, frameCount, pageFaults = 0;
+
+    cout << "Enter number of pages: ";
+    cin >> n;
+
+    vector<int> pages(n);
+    cout << "Enter the page reference string:\n";
+    for (int i = 0; i < n; i++)
+        cin >> pages[i];
+
+    cout << "Enter number of frames: ";
+    cin >> frameCount;
+
+    vector<int> frames;
+    queue<int> q;
+
+    cout << "\nPage\tFrames\t\tPage Fault\n";
+    for (int i = 0; i < n; i++) {
+        int page = pages[i];
+        bool found = false;
+
+        // Check if page is already in frame
+        for (int f : frames) {
+            if (f == page) {
+                found = true;
+                break;
+            }
+        }
+
+        // If not found, it's a page fault
+        if (!found) {
+            if (frames.size() < frameCount) {
+                frames.push_back(page);
+                q.push(page);
+            } else {
+                // Remove the oldest page (FIFO)
+                int oldest = q.front();
+                q.pop();
+
+                // Replace the oldest page in frames
+                for (int j = 0; j < frameCount; j++) {
+                    if (frames[j] == oldest) {
+                        frames[j] = page;
+                        break;
+                    }
+                }
+                q.push(page);
+            }
+
+            pageFaults++;
+
+            cout << page << "\t";
+            for (int f : frames)
+                cout << f << " ";
+            cout << "\t\tYes";
+        } else {
+            cout << page << "\t";
+            for (int f : frames)
+                cout << f << " ";
+            cout << "\t\tNo";
+        }
+        cout << endl;
+    }
+
+    cout << "\nTotal Page Faults = " << pageFaults << endl;
+
+    return 0;
+}

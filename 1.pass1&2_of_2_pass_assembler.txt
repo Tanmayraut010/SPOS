@@ -1,0 +1,148 @@
+import java.util.*;
+
+public class TwoPassAssembler {
+
+    // --- Opcode Table ---
+    static Map<String, String[]> OPTAB = new HashMap<>();
+    static {
+        OPTAB.put("STOP", new String[]{"IS", "00"});
+        OPTAB.put("ADD", new String[]{"IS", "01"});
+        OPTAB.put("SUB", new String[]{"IS", "02"});
+        OPTAB.put("MULT", new String[]{"IS", "03"});
+        OPTAB.put("MOVER", new String[]{"IS", "04"});
+        OPTAB.put("MOVEM", new String[]{"IS", "05"});
+        OPTAB.put("COMP", new String[]{"IS", "06"});
+        OPTAB.put("BC", new String[]{"IS", "07"});
+        OPTAB.put("READ", new String[]{"IS", "08"});
+        OPTAB.put("PRINT", new String[]{"IS", "09"});
+        OPTAB.put("START", new String[]{"AD", "01"});
+        OPTAB.put("END", new String[]{"AD", "02"});
+        OPTAB.put("DS", new String[]{"DL", "03"});
+        OPTAB.put("DC", new String[]{"DL", "04"});
+    }
+
+    // --- Register Table (Java 8 Compatible) ---
+    static Map<String, String> REGTAB = new HashMap<>();
+    static {
+        REGTAB.put("AREG", "1");
+        REGTAB.put("BREG", "2");
+        REGTAB.put("CREG", "3");
+        REGTAB.put("DREG", "4");
+    }
+
+    // --- Symbol Table ---
+    static LinkedHashMap<String, Integer> SYMTAB = new LinkedHashMap<>();
+
+    // --- Intermediate Code Structure ---
+    static class IntermediateLine {
+        int lc;
+        String opcodeClass;
+        String opcode;
+        String reg;
+        String operand;
+
+        IntermediateLine(int lc, String opcodeClass, String opcode, String reg, String operand) {
+            this.lc = lc;
+            this.opcodeClass = opcodeClass;
+            this.opcode = opcode;
+            this.reg = reg;
+            this.operand = operand;
+        }
+    }
+
+    static List<IntermediateLine> INTERMEDIATE = new ArrayList<>();
+
+    public static void main(String[] args) {
+        // --- Assembly Code Input ---
+        String[] code = {
+            "START 100",
+            "READ N",
+            "MOVER AREG, N",
+            "ADD AREG, ONE",
+            "MOVEM AREG, RESULT",
+            "PRINT RESULT",
+            "STOP",
+            "N DS 1",
+            "ONE DC 1",
+            "RESULT DS 1",
+            "END"
+        };
+
+        System.out.println("---------- PASS 1 ----------");
+        pass1(code);
+
+        System.out.println("\nSymbol Table:");
+        SYMTAB.forEach((sym, addr) -> System.out.println(sym + "\t" + addr));
+
+        System.out.println("\n---------- PASS 2 ----------");
+        pass2();
+    }
+
+    // ---------- PASS 1 ----------
+    static void pass1(String[] code) {
+        int LC = 0;
+
+        for (String line : code) {
+            String[] parts = line.replace(",", "").split(" ");
+            String label = "", opcode = "", op1 = "", op2 = "";
+
+            if (parts.length == 1) opcode = parts[0];
+            else if (parts.length == 2) { opcode = parts[0]; op1 = parts[1]; }
+            else if (parts.length == 3) { opcode = parts[0]; op1 = parts[1]; op2 = parts[2]; }
+
+            if (opcode.equals("START")) {
+                LC = Integer.parseInt(op1);
+                INTERMEDIATE.add(new IntermediateLine(LC, "AD", "01", "-", "-"));
+            } 
+            else if (opcode.equals("END")) {
+                INTERMEDIATE.add(new IntermediateLine(LC, "AD", "02", "-", "-"));
+            } 
+            else if (opcode.equals("DS")) {
+                SYMTAB.put(parts[0], LC);
+                INTERMEDIATE.add(new IntermediateLine(LC, "DL", "03", "-", op1));
+                LC += Integer.parseInt(op1);
+            } 
+            else if (opcode.equals("DC")) {
+                SYMTAB.put(parts[0], LC);
+                INTERMEDIATE.add(new IntermediateLine(LC, "DL", "04", "-", op1));
+                LC++;
+            } 
+            else {
+                // Label handling (if any)
+                if (parts.length == 3 && !OPTAB.containsKey(parts[0])) {
+                    label = parts[0];
+                    opcode = parts[1];
+                    op1 = parts[2];
+                }
+
+                if (label.length() > 0 && !SYMTAB.containsKey(label))
+                    SYMTAB.put(label, LC);
+
+                String[] opInfo = OPTAB.get(opcode);
+                if (opInfo != null)
+                    INTERMEDIATE.add(new IntermediateLine(LC, opInfo[0], opInfo[1], op1, op2));
+
+                LC++;
+            }
+        }
+    }
+
+    // ---------- PASS 2 ----------
+    static void pass2() {
+        System.out.println("LC\tClass\tOpcode\tReg\tAddress");
+
+        for (IntermediateLine line : INTERMEDIATE) {
+            if (line.opcodeClass.equals("AD")) {
+                System.out.println(line.lc + "\t" + line.opcodeClass + "\t" + line.opcode + "\t--\t--");
+            } 
+            else if (line.opcodeClass.equals("DL")) {
+                System.out.println(line.lc + "\t" + line.opcodeClass + "\t" + line.opcode + "\t--\t" + line.operand);
+            } 
+            else {
+                String regcode = REGTAB.getOrDefault(line.reg, "0");
+                String addr = SYMTAB.getOrDefault(line.operand, 0).toString();
+                System.out.println(line.lc + "\t" + line.opcodeClass + "\t" + line.opcode + "\t" + regcode + "\t" + addr);
+            }
+        }
+    }
+}

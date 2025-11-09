@@ -1,0 +1,114 @@
+Design suitable data structure and implement pass1 and pass2 of a two pass assembler for pseudo-machine . 
+Implementation should be consists of a few instruction from each category and few assembler directives .
+the output of Pass1 sould be input for pass2.
+
+
+class Pass2 {
+    public static void main(String args[]) {
+        // Opcode Table: {Mnemonic, Class, Code}
+        String[][] optab = {
+            {"STOP", "IS", "00"},
+            {"ADD", "IS", "01"},
+            {"SUB", "IS", "02"},
+            {"MULT", "IS", "03"},
+            {"MOVER", "IS", "04"},
+            {"MOVEM", "IS", "05"},
+            {"COMP", "IS", "06"},
+            {"BC", "IS", "07"},
+            {"DIV", "IS", "08"},
+            {"READ", "IS", "09"},
+            {"PRINT", "IS", "10"}
+        };
+
+        // Register Table
+        String[][] regtab = {
+            {"AREG", "1"},
+            {"BREG", "2"},
+            {"CREG", "3"},
+            {"DREG", "4"}
+        };
+
+        // Symbol Table (from Pass 1)
+        String[][] symtab = {
+            {"AGAIN", "103"},
+            {"N", "107"},
+            {"RESULT", "108"},
+            {"ONE", "109"},
+            {"TERM", "110"}
+        };
+
+        // Assembly Code Input (same as used in Pass 1)
+        String[][] code = {
+            {" ", "START", "101", " "},
+            {" ", "MOVER", "BREG", " "},
+            {"AGAIN", "MULT", "BREG", "TERM"},
+            {" ", "MOVER", "CREG", "TERM"},
+            {" ", "ADD", "CREG", "N"},
+            {" ", "MOVEM", "CREG", "TERM"},
+            {"N", "DS", "2", " "},
+            {"RESULT", "DS", "2", " "},
+            {"ONE", "DC", "1", " "},
+            {"TERM", "DC", "1", " "},
+            {" ", "END", " ", " "}
+        };
+
+        int lc = 0;
+        System.out.println("\n\t******** PASS 2 OUTPUT ********");
+        System.out.println("LC\tMACHINE CODE");
+
+        for (int i = 0; i < code.length; i++) {
+            String label = code[i][0];
+            String mnemonic = code[i][1];
+            String operand1 = code[i][2];
+            String operand2 = code[i][3];
+
+            if (mnemonic.equals("START")) {
+                lc = Integer.parseInt(operand1);
+                System.out.println(lc + "\t--START--");
+            } 
+            else if (mnemonic.equals("END")) {
+                System.out.println("--END--");
+            } 
+            else if (mnemonic.equals("DS")) {
+                System.out.println(lc + "\t(No Machine Code)");
+                lc++;
+            } 
+            else if (mnemonic.equals("DC")) {
+                System.out.println(lc + "\t00\t00\t" + operand1);
+                lc++;
+            } 
+            else {
+                // Find Opcode
+                String opcode = "";
+                for (int j = 0; j < optab.length; j++) {
+                    if (mnemonic.equals(optab[j][0])) {
+                        opcode = optab[j][2];
+                        break;
+                    }
+                }
+
+                // Find Register Code
+                String regcode = "0";
+                for (int j = 0; j < regtab.length; j++) {
+                    if (operand1.equals(regtab[j][0])) {
+                        regcode = regtab[j][1];
+                        break;
+                    }
+                }
+
+                // Find Symbol Address
+                String symaddr = "000";
+                for (int j = 0; j < symtab.length; j++) {
+                    if (operand2.equals(symtab[j][0])) {
+                        symaddr = symtab[j][1];
+                        break;
+                    }
+                }
+
+                // Print machine code line
+                System.out.println(lc + "\t" + opcode + "\t" + regcode + "\t" + symaddr);
+                lc++;
+            }
+        }
+    }
+}

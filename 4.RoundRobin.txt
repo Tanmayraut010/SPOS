@@ -1,0 +1,74 @@
+import java.util.*;
+
+public class RoundRobin {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        int[] bt = new int[n];  // Burst times
+        int[] rem_bt = new int[n]; // Remaining burst times
+        int[] wt = new int[n];  // Waiting times
+        int[] tat = new int[n]; // Turnaround times
+
+        System.out.print("Enter time quantum: ");
+        int quantum = sc.nextInt();
+
+        for (int i = 0; i < n; i++) {
+            System.out.println("\nEnter burst time for Process " + (i + 1) + ": ");
+            bt[i] = sc.nextInt();
+            rem_bt[i] = bt[i];
+        }
+
+        int t = 0; // Current time
+
+        // Keep traversing processes in round robin manner until all done
+        while (true) {
+            boolean done = true;
+
+            for (int i = 0; i < n; i++) {
+                if (rem_bt[i] > 0) {
+                    done = false; // There is still a process left
+
+                    if (rem_bt[i] > quantum) {
+                        // Process execution for a quantum
+                        t += quantum;
+                        rem_bt[i] -= quantum;
+                    } else {
+                        // Process finishes in this cycle
+                        t += rem_bt[i];
+                        wt[i] = t - bt[i];
+                        rem_bt[i] = 0;
+                    }
+                }
+            }
+
+            if (done) // All processes done
+                break;
+        }
+
+        // Calculate Turnaround Time
+        for (int i = 0; i < n; i++) {
+            tat[i] = bt[i] + wt[i];
+        }
+
+        // Display results
+        System.out.println("\n----------------------------------------------------------");
+        System.out.println("PID\tBurst Time\tWaiting Time\tTurnaround Time");
+        System.out.println("----------------------------------------------------------");
+
+        int totalWT = 0, totalTAT = 0;
+        for (int i = 0; i < n; i++) {
+            totalWT += wt[i];
+            totalTAT += tat[i];
+            System.out.println((i + 1) + "\t" + bt[i] + "\t\t" + wt[i] + "\t\t" + tat[i]);
+        }
+
+        System.out.println("----------------------------------------------------------");
+        System.out.printf("Average Waiting Time: %.2f\n", (float) totalWT / n);
+        System.out.printf("Average Turnaround Time: %.2f\n", (float) totalTAT / n);
+
+        sc.close();
+    }
+}

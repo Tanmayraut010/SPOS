@@ -1,0 +1,78 @@
+write a program to stimulate page replacement algorithm using :
+LRU
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n, frameCount, pageFaults = 0;
+
+    cout << "Enter number of pages: ";
+    cin >> n;
+
+    vector<int> pages(n);
+    cout << "Enter the page reference string:\n";
+    for (int i = 0; i < n; i++)
+        cin >> pages[i];
+
+    cout << "Enter number of frames: ";
+    cin >> frameCount;
+
+    vector<int> frames; // To store pages in memory
+    vector<int> recent; // To track recent usage order
+
+    cout << "\nPage\tFrames\t\tPage Fault\n";
+    for (int i = 0; i < n; i++) {
+        int page = pages[i];
+        bool found = false;
+
+        // Check if page is already in frame
+        for (int f : frames) {
+            if (f == page) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            if (frames.size() < frameCount) {
+                frames.push_back(page);
+            } else {
+                // Find least recently used page
+                int lruPage = recent.front();
+                recent.erase(recent.begin());
+
+                // Replace the LRU page
+                for (int j = 0; j < frameCount; j++) {
+                    if (frames[j] == lruPage) {
+                        frames[j] = page;
+                        break;
+                    }
+                }
+            }
+            pageFaults++;
+            cout << page << "\t";
+            for (int f : frames)
+                cout << f << " ";
+            cout << "\t\tYes";
+        } else {
+            cout << page << "\t";
+            for (int f : frames)
+                cout << f << " ";
+            cout << "\t\tNo";
+        }
+
+        // Update recent usage order
+        // Remove page if already present
+        recent.erase(remove(recent.begin(), recent.end(), page), recent.end());
+        recent.push_back(page); // Add as most recently used
+
+        cout << endl;
+    }
+
+    cout << "\nTotal Page Faults = " << pageFaults << endl;
+
+    return 0;
+}

@@ -1,0 +1,30 @@
+//understanding the connectivity of Raspberry-Pi/ Beagle board circuit with temperaturesensor.
+//Write an application to read the environment temperature. If temperature crosses a threshold
+//value, the application indicated user using LEDs.
+
+
+int tempsensor;
+
+void setup() {
+  pinMode(A2, INPUT);    // Temperature sensor analog input
+  pinMode(12, OUTPUT);   // Buzzer output
+  pinMode(13, OUTPUT);   // LED output
+  Serial.begin(9600);    // Optional: For debugging
+}
+
+void loop() {
+  tempsensor = analogRead(A2);
+  Serial.println(tempsensor); // See temperature reading in Serial Monitor
+
+  if (tempsensor >= 200) {
+    digitalWrite(13, HIGH);   // LED ON
+    tone(12, 500, 500);       // Beep 500 Hz for 0.5 sec
+    delay(500);               // Wait to make LED visible
+  } 
+  else {
+    digitalWrite(13, LOW);    // LED OFF
+    noTone(12);               // Stop buzzer
+  }
+
+  delay(300);  // Small delay before next reading
+}
